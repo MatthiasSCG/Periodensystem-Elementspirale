@@ -1,0 +1,20 @@
+# Betriebssystem-Artefakte
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor- und IDE-Hilfsdateien
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Claude-Code-Session-Artefakte
+.claude/
+
+# Privates Projektmaterial, nicht Teil der Veröffentlichung
+CLAUDE.md
+Changelog-intern.md
+Archiv/
+.git-privat-archiv/

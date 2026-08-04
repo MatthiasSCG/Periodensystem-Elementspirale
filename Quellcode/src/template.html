@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elementspirale</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='0' y='0' width='64' height='64' rx='12' ry='12' fill='%23fdf6e3'/><text x='11' y='22' font-family='sans-serif' font-size='14' font-weight='600' fill='%232563eb'>1</text><text x='32' y='50' font-family='sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%232563eb'>H</text></svg>">
+<meta name="license" content="CC BY-SA 4.0 oder kompatible Lizenz für die abgeleitete HTML-Datei auf Grundlage von Elementspiral.svg und eingebetteten Wikipedia-Isotopendaten">
+<!--
+  Bildliche Grundlage: Elementspiral.svg von Mardeg at English Wikipedia.
+  Quelle: https://commons.wikimedia.org/wiki/File:Elementspiral.svg
+  Lizenz der Grundlage: CC BY-SA 3.0 Unported oder GNU Free Documentation License 1.2 oder später.
+  Diese HTML-Datei ist eine interaktive, erweiterte Bearbeitung der Spiralgeometrie
+  und wird als abgeleitetes Werk unter CC BY-SA 3.0 Unported oder einer kompatiblen Lizenz weitergegeben.
+  Lizenztext CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+-->
+<style>
+<!--{{INSERT:styles.css}}-->
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Periodisches System der Elemente: Interaktive Elementspirale</h1>
+  </div>
+  <div class="status" id="status">Originalgrafik als Basis</div>
+</header>
+<div class="layout">
+  <section class="stage">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Suchen: H, Sauerstoff, 8, Halogen">
+      <select id="categoryFilter"><option value="">Alle Kategorien</option></select>
+      <select id="periodFilter"><option value="">Alle Perioden</option></select>
+      <select id="groupFilter"><option value="">Alle Gruppen</option></select>
+      <select id="blockFilter"><option value="">Alle Blöcke</option></select>
+      <select id="filterMode" title="Logik für aktive Filter">
+        <option value="and">Filterlogik: UND</option>
+        <option value="or">Filterlogik: ODER</option>
+      </select>
+      <select id="colorMode" class="wide-select" title="Farbmodus der Elementhintergründe">
+        <option value="original">Farbmodus: Pergament</option>
+        <option value="category">Farbmodus: Kategorie</option>
+        <option value="block">Farbmodus: Block</option>
+        <option value="state">Farbmodus: Aggregatzustand</option>
+        <option value="metal">Farbmodus: Metall/Nichtmetall</option>
+      </select>
+      <label><input id="compareMode" type="checkbox"> Vergleichsmodus</label>
+      <label><input id="showTheoretical" type="checkbox" checked> theoretische Elemente anzeigen</label>
+      <label><input id="showNumbers" type="checkbox" checked> Ordnungszahlen anzeigen</label>
+      <button id="resetFilters">Filter zurücksetzen</button>
+      <button id="printView">Druckansicht</button>
+      <button id="exportSvg">SVG exportieren</button>
+      <button id="exportPng">PNG exportieren</button>
+      <button id="fullscreenToggle">Vollbild</button>
+      <button id="helpButton">Hilfe</button>
+      <button id="resetView">Ansicht zurücksetzen</button>
+    </div>
+    <div class="toolbar quickfilter-toolbar" id="quickfilters" aria-label="Schnellfilter">
+      <span class="quickfilter-group">
+        <span class="quickfilter-group-label">Aggregatzustand:</span>
+        <button type="button" class="quickfilter" data-qf-group="state" data-qf-key="gas">Gas</button>
+        <button type="button" class="quickfilter" data-qf-group="state" data-qf-key="liquid">Flüssig</button>
+        <button type="button" class="quickfilter" data-qf-group="state" data-qf-key="solid">Fest</button>
+      </span>
+      <span class="quickfilter-group">
+        <span class="quickfilter-group-label">Stoffklasse:</span>
+        <button type="button" class="quickfilter" data-qf-group="class" data-qf-key="metal">Metall</button>
+        <button type="button" class="quickfilter" data-qf-group="class" data-qf-key="metalloid">Halbmetall</button>
+        <button type="button" class="quickfilter" data-qf-group="class" data-qf-key="nonmetal">Nichtmetall</button>
+        <button type="button" class="quickfilter" data-qf-group="class" data-qf-key="noble">Edelgas</button>
+        <button type="button" class="quickfilter" data-qf-group="class" data-qf-key="halogen">Halogen</button>
+      </span>
+      <span class="quickfilter-group">
+        <span class="quickfilter-group-label">Vorkommen:</span>
+        <button type="button" class="quickfilter" data-qf-group="occurrence" data-qf-key="natural">natürlich</button>
+        <button type="button" class="quickfilter" data-qf-group="occurrence" data-qf-key="synthetic">künstlich</button>
+        <button type="button" class="quickfilter" data-qf-group="occurrence" data-qf-key="radioactive">radioaktiv</button>
+      </span>
+    </div>
+    <div class="print-filter-summary" id="printFilterSummary">Aktive Filter: keine Filter aktiv.</div>
+    <div id="svgFrame">
+      <div id="spiralContainer">
+<!--{{INSERT:spiral.svg}}-->
+
+      </div>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+  </section>
+  <aside id="aside">
+    <div class="aside-resizer" id="asideResizer" title="Breite per Maus anpassen" aria-label="Breite anpassen"></div>
+    <button class="aside-filter-banner" id="filterBanner" type="button" hidden></button>
+    <div class="aside-tabs" role="tablist">
+      <button class="aside-tab active" type="button" role="tab" aria-selected="true" aria-controls="tabPanelElement" data-tab="element">Element</button>
+      <button class="aside-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPanelTools" data-tab="tools">Tools</button>
+    </div>
+    <div class="aside-content">
+      <div class="aside-tab-panel active" id="tabPanelElement" role="tabpanel" data-tab="element">
+        <div class="card" id="detail">
+          <div class="detailHeader">
+            <div class="symbolBox"><div class="atomicBig">1</div><div class="symbolBig">H</div></div>
+            <div>
+              <div class="nameBig">Wasserstoff</div>
+              <div class="detailIntro">Klick auf ein Element, um die vollständigen Detaildaten rechts anzuzeigen.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="aside-tab-panel" id="tabPanelTools" role="tabpanel" data-tab="tools">
+        <details class="tool-section" open>
+          <summary>Legende</summary>
+          <div class="info-panel" id="legendPanel"><div id="legendContent"></div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Vergleich</summary>
+          <div class="info-panel" id="comparePanel"><div id="compareContent">Keine Elemente im Vergleich.</div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Merkliste</summary>
+          <div class="info-panel" id="favoritesPanel"><div id="favoritesContent">Keine Elemente gemerkt.</div></div>
+        </details>
+        <details class="tool-section" id="filterInfoSection">
+          <summary>Aktive Filter</summary>
+          <div class="info-panel" id="filterInfo"><div id="filterExplanation">Keine Filter aktiv.</div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Datenprüfung</summary>
+          <div class="info-panel" id="dataAuditPanel"><div id="dataAuditContent">Datenprüfung wird geladen.</div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Erklärungen</summary>
+          <div class="info-panel" id="explanationPanel"><div id="explanationContent"></div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Quellen offline</summary>
+          <div class="info-panel" id="sourceDocumentationPanel"><div id="sourceDocumentationContent">Quellendokumentation wird geladen.</div></div>
+        </details>
+        <details class="tool-section">
+          <summary>Bedienung</summary>
+          <div class="info-panel">
+            Klick auf ein Element: Details rechts anzeigen und gleiche Periode sowie gleiche Gruppe markieren. Im Vergleichsmodus wird ein Klick zusätzlich für den Vergleich genutzt. Mausrad: Zoom. Ziehen auf freier Fläche: Verschieben. Doppelklick: Wikipedia öffnen. Taste <strong>H</strong>: Hilfe. Taste <strong>/</strong>: Suche.
+          </div>
+        </details>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+  <div class="help-header">
+    <h2 id="helpTitle">Hilfe zur Elementspirale</h2>
+    <button id="closeHelp" type="button">Schließen</button>
+  </div>
+  <div class="help-body">
+    <h3>Grundbedienung</h3>
+    <ul>
+      <li>Klick auf ein Element zeigt rechts die Detaildaten.</li>
+      <li>Im Vergleichsmodus nimmt ein Klick das Element in den Vergleich auf oder entfernt es daraus.</li>
+      <li>Mausrad zoomt die Spirale.</li>
+      <li>Ziehen auf freier Fläche verschiebt die Ansicht.</li>
+      <li>Doppelklick auf ein offizielles Element öffnet den deutschsprachigen Wikipedia-Artikel.</li>
+    </ul>
+
+    <h3>Tastatur</h3>
+    <div class="shortcut-grid">
+      <div><kbd>/</kbd></div><div>Suche fokussieren</div>
+      <div><kbd>Esc</kbd></div><div>Filter zurücksetzen oder Hilfe schließen</div>
+      <div><kbd>←</kbd> <kbd>↑</kbd></div><div>vorheriges sichtbares Element auswählen</div>
+      <div><kbd>→</kbd> <kbd>↓</kbd></div><div>nächstes sichtbares Element auswählen</div>
+      <div><kbd>+</kbd></div><div>hineinzoomen</div>
+      <div><kbd>-</kbd></div><div>herauszoomen</div>
+      <div><kbd>0</kbd></div><div>Ansicht zurücksetzen</div>
+      <div><kbd>F</kbd></div><div>Vollbild umschalten</div>
+      <div><kbd>P</kbd></div><div>Druckansicht öffnen</div>
+      <div><kbd>E</kbd></div><div>SVG exportieren</div>
+      <div><kbd>Shift</kbd> + <kbd>E</kbd></div><div>PNG exportieren</div>
+      <div><kbd>H</kbd></div><div>Hilfe öffnen</div>
+      <div><kbd>Enter</kbd> <kbd>Leertaste</kbd></div><div>fokussiertes Element auswählen</div>
+    </div>
+
+    <h3>Filter</h3>
+    <ul>
+      <li>Filter können als UND-Verknüpfung oder ODER-Verknüpfung verwendet werden.</li>
+      <li>Die Druckansicht enthält die aktiven Filter, damit Ausdrucke nachvollziehbar bleiben.</li>
+      <li>Die URL wird beim Filtern aktualisiert und kann geteilt werden.</li>
+    </ul>
+
+    <h3>Export</h3>
+    <ul>
+      <li>SVG exportiert die aktuell sichtbare Spirale als skalierbare Vektorgrafik.</li>
+      <li>PNG exportiert die aktuell sichtbare Spirale als hochauflösendes Bild mit weißem Hintergrund.</li>
+      <li>Aktive Filter, Markierungen, Gruppennummern und der gewählte Farbmodus werden im Export übernommen.</li>
+    </ul>
+
+    <h3>Vergleich, Merkliste und Farben</h3>
+    <ul>
+      <li>Der Vergleichsmodus zeigt ausgewählte Elemente rechts in einer Tabelle.</li>
+      <li>Die Merkliste wird lokal im Browser gespeichert.</li>
+      <li>Der Farbmodus verändert die Elementhintergründe nach Kategorie, Block, Aggregatzustand oder Metallklassifikation.</li>
+    </ul>
+
+    <h3>Datenprüfung und Quellen</h3>
+    <ul>
+      <li>Die Datenprüfung wertet die aktuell sichtbaren Elemente aus und zeigt fehlende, theoretische, prognostische, variable oder quellenabhängige Felder.</li>
+      <li>Die Quellen-Dokumentation ist direkt in dieser Datei hinterlegt und bleibt auch ohne Internetverbindung lesbar. Externe Links dienen nur zur Nachprüfung.</li>
+    </ul>
+
+    <h3>Bildliche Grundlage und Lizenz</h3>
+    <ul>
+      <li>Die Spiralform und die Grundgeometrie basieren auf <a href="https://commons.wikimedia.org/wiki/File:Elementspiral.svg" target="_blank" rel="noopener">Elementspiral.svg auf Wikimedia Commons</a>.</li>
+      <li>Autor der ursprünglichen SVG-Datei: Mardeg at English Wikipedia.</li>
+      <li>Lizenz der ursprünglichen SVG-Datei: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0 Unported</a> oder GNU Free Documentation License 1.2 oder später.</li>
+      <li>Die vorliegende HTML-Datei ist eine interaktive, erweiterte Bearbeitung dieser bildlichen Grundlage mit zusätzlichen Daten, Filtern, Detailansichten, Vergleich, Merkliste, Farbmodi, Exportfunktionen und Hilfe.</li>
+      <li>Diese abgeleitete HTML-Datei wird wegen der zusätzlichen Wikipedia-Isotopendaten unter CC BY-SA 4.0 oder einer kompatiblen Lizenz weitergegeben.</li>
+    </ul>
+
+    <h3>Mini-Diagramme</h3>
+    <ul>
+      <li>Im Detailbereich zeigen Mini-Diagramme ausgewählte Zahlenwerte im Vergleich zur jeweiligen Gruppe.</li>
+      <li>Falls für eine Gruppe zu wenige Werte vorhanden sind, wird ersatzweise die Periode verwendet.</li>
+      <li>Die Diagramme nutzen nur lokal hinterlegte Zahlenwerte und sind deshalb als schnelle Einordnung, nicht als Messdatenauswertung zu lesen.</li>
+    </ul>
+
+    <h3>Nuklide</h3>
+    <ul>
+      <li>Im Detailbereich zeigt der Abschnitt „Nuklide“ Grundzustände und ergänzte metastabile Isomere aus eingebetteten Offline-Daten.</li>
+      <li>Wikipedia-Isotopenlisten können Halbwertszeiten, Zerfallsarten und Isomere ergänzen oder als bevorzugte Anzeigequelle setzen.</li>
+      <li>Die Halbwertszeit wird farblich und zusätzlich als Textklasse dargestellt. Farbe allein ist nicht die Information.</li>
+      <li>Die Sortierung ist umschaltbar: nach Neutronenzahl oder nach Halbwertszeit / Status. Isomere werden bei gleicher Massenzahl direkt hinter dem Grundzustand angezeigt.</li>
+      <li>Es erfolgt kein API-Abruf zur Laufzeit; der Nuklidabschnitt funktioniert offline.</li>
+      <li>Die eingebetteten Wikipedia-Ergänzungen stehen unter CC BY-SA 4.0. Der Quellenbereich dokumentiert Lizenz, Link und Änderungshinweis.</li>
+    </ul>
+
+    <div class="help-callout">
+      Die 8. Periode enthält theoretische Platzhalter. Sie dient der Struktur der Spirale, nicht als offizieller Bestandteil des Periodensystems.
+    </div>
+  </div>
+</dialog>
+
+<script>
+<!--{{INSERT:js/data.js}}-->
+<!--{{INSERT:js/utils.js}}-->
+<!--{{INSERT:js/urlstate.js}}-->
+<!--{{INSERT:js/legend.js}}-->
+<!--{{INSERT:js/nuclide.js}}-->
+<!--{{INSERT:js/detail.js}}-->
+<!--{{INSERT:js/audit.js}}-->
+<!--{{INSERT:js/compare_favorites.js}}-->
+<!--{{INSERT:js/geometry.js}}-->
+<!--{{INSERT:js/interaction.js}}-->
+<!--{{INSERT:js/aside.js}}-->
+<!--{{INSERT:js/filters.js}}-->
+<!--{{INSERT:js/export.js}}-->
+<!--{{INSERT:js/init.js}}-->
+</script>
+</body>
+</html>
